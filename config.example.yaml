@@ -1,0 +1,119 @@
+# Configuração de exemplo do Gênio Assistente (reutilizável por qualquer sistema)
+app_id: sistema_exemplo
+app_name: Meu Sistema
+window_title: Assistente Gênio — Meu Sistema
+
+# Pasta ou lista de arquivos de documentação (.md, .txt, .pdf, .docx)
+docs_paths:
+  - examples/sample_docs
+
+# Opcional: caminho customizado de skin/avatar (vazio = usa o Gênio Mangá embutido no pacote)
+avatar_assets_dir: ""
+
+persona:
+  name: Gênio
+  system_role: "Você é o assistente pessoal oficial do sistema {app_name}."
+  greeting: "Olá! Sou o Gênio do {app_name}. Como posso ajudar hoje?"
+  thinking_messages:
+    - "Esfregando a lâmpada mágica..."
+    - "Consultando os pergaminhos..."
+    - "Organizando a resposta..."
+  preparing_voice_messages:
+    - "Afinando a voz mágica..."
+    - "Preparando a fala..."
+  celebrate_messages:
+    - "Eba! Fico feliz em ajudar!"
+    - "Missão mágica cumprida!"
+
+voice:
+  voice: pt-BR-FranciscaNeural
+  pitch: "+30Hz"
+  rate: "+8%"
+  volume: 90
+  playback_speed: 1.0
+  allow_offline_fallback: true
+  use_cache: true
+  max_cache_items: 30
+  # Pronúncias específicas deste sistema (somadas às regras PT-BR padrão)
+  custom_replacements: {}
+
+ui:
+  avatar_height: 390
+  enable_chat_popup: true
+  always_on_top: false
+  enable_mic_button: true
+  default_chat_mode: ask  # ask | read
+  # Inicia a barra de ferramentas recolhida por padrão (true = recolhida, false = aberta)
+  controls_collapsed: true
+  # Ícone sob a cauda do Gênio para expandir/recolher a barra:
+  #   lamp = Mini-Lâmpada Mágica dourada (padrão)
+  #   orb  = Orbe translúcido com estrelinha de 4 pontas (✦)
+  controls_toggle_style: lamp
+
+stt:
+  enabled: true
+  # Modelos recomendados: small | medium | large-v3-turbo | large-v3
+  model: large-v3-turbo
+  language: pt
+  # auto = tenta GPU se houver VRAM livre suficiente, senao cai automaticamente para CPU/RAM
+  device: auto
+  compute_type_gpu: int8_float16
+  compute_type_cpu: int8
+  vram_safety_margin_mb: 300
+  # Descarrega o modelo da memoria automaticamente apos X segundos sem uso (300 = 5 min; 0 = desativado)
+  keep_alive_seconds: 300
+  # largest_wins = se um modelo maior ja esta carregado, mantem ele; last_requested = sempre troca
+  swap_policy: largest_wins
+  # false = coloca texto transcrito na caixa p/ revisar e clicar Enviar; true = envia automaticamente (maos-livres)
+  auto_send: false
+  # auto = usa STT Hub compartilhado em dev e cai p/ in-process automaticamente em .exe (--onedir) sem Python
+  # Valores aceitos: auto | hub | in_process
+  execution_mode: auto
+  hub_host: 127.0.0.1
+  hub_port: 8770
+  auto_start_hub: true
+  # Opcional: caminho do python.exe com faster-whisper instalado (vazio = auto-detecta)
+  hub_python_executable: ""
+
+server:
+  # Use 127.0.0.1 para uso local (padrão seguro) ou 0.0.0.0 para rede interna (LAN)
+  host: 127.0.0.1
+  port: 8765
+  api_key_env: GENIO_API_KEY
+  cors_allow_origin: "*"
+
+llm:
+  active_profile: local_default
+  profiles:
+    local_default:
+      provider: ollama
+      base_url: http://localhost:11434
+      model: llama3.1:8b
+      api_key_env: OLLAMA_API_KEY
+      temperature: 0.15
+      timeout_seconds: 90
+      use_structured_outputs: true
+    rede_local:
+      provider: ollama
+      base_url: http://192.168.15.10:11434
+      model: llama3.1:8b
+      api_key_env: OLLAMA_LAN_API_KEY
+      temperature: 0.15
+      timeout_seconds: 90
+      use_structured_outputs: true
+    gemini:
+      provider: gemini
+      base_url: https://generativelanguage.googleapis.com
+      model: gemini-2.5-flash
+      api_key_env: GEMINI_API_KEY
+      temperature: 0.15
+      timeout_seconds: 60
+      use_structured_outputs: true
+    openai_compatible:
+      provider: openai_compatible
+      base_url: https://api.openai.com/v1
+      model: gpt-4o-mini
+      api_key_env: OPENAI_API_KEY
+      temperature: 0.15
+      timeout_seconds: 30
+      use_structured_outputs: true
